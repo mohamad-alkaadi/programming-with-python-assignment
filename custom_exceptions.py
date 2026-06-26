@@ -1,5 +1,7 @@
 """
-Custom exception definitions for the Data Analysis Pipeline.
+Module: custom_exceptions.py
+Description: Defines specific, inheritance-based runtime exceptions for the 
+             data analysis pipeline to provide localized, high-confidence error recovery.
 """
 
 class DataPipelineError(Exception):

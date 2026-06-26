@@ -1,5 +1,7 @@
 """
-Main execution script for the data pipeline.
+Module: main.py
+Description: The primary execution coordinator and runtime engine. Triggers database migrations, 
+             computes regression allocations, and deploys interactive Bokeh graphics.
 """
 from database_handler import DatabaseHandler
 from data_processor import ModelSelector
@@ -9,7 +11,27 @@ from bokeh.palettes import Category10
 import pandas as pd
 
 def visualize_results(train_df, ideal_df, test_results, chosen_functions):
-    """Generates Bokeh visualizations mapping test points to ideal curves."""
+    """
+    Generates interactive web-based visualizations mapping test points to ideal curves.
+
+    This function utilizes the Bokeh data visualization engine to construct a dual-layer
+    coordinate canvas. It renders continuous regression lines representing the top four 
+    mathematically selected ideal functions and overlays a scatter plot layer of all 
+    successfully mapped test data coordinates.
+
+    Args:
+        - train_df (pd.DataFrame): Tabular array holding the baseline training variables.
+        - ideal_df (pd.DataFrame): Tabular reference matrix containing coordinates for all 
+            fifty candidate functions.
+        - test_results (pd.DataFrame): Tabular matrix containing successfully matched test rows, 
+            populated with 'x', 'y', 'delta_y', and 'ideal_func_no' attributes.
+        - chosen_functions (dict): Structural dictionary mapping each target training experiment 
+            to its chosen ideal reference curve (e.g., {'y1': 'y12', 'y2': 'y42', ...}).
+
+    Returns:
+        None: The function directly compiles the plot and launches an automated webpage 
+            session via Bokeh's native `show()` routine.
+    """
     p = figure(title="Test Data Mapping to Ideal Functions", x_axis_label='X', y_axis_label='Y')
     
     colors = Category10[10]
@@ -23,6 +45,23 @@ def visualize_results(train_df, ideal_df, test_results, chosen_functions):
     show(p)
 
 def main():
+    """
+    Orchestrates the end-to-end execution of the data analysis pipeline.
+
+    This function serves as the central entry point for the application. It coordinates 
+    the complete data lifecycle: initializing the SQLite database, orchestrating 
+    CSV data ingestion, executing the Least-Squares mathematical model selection, 
+    performing test point validation against chosen ideal functions, persisting 
+    the mapping results, and launching the interactive Bokeh visualization suite.
+
+    Execution Flow:
+        1. Initializes the DatabaseHandler to establish persistent storage.
+        2. Migrates raw CSV datasets (training and ideal functions) into SQL tables.
+        3. Invokes the ModelSelector to execute regression analysis.
+        4. Validates test points against the gatekeeper threshold criteria.
+        5. Archives the final mapping results back to the database.
+        6. Compiles and renders the Bokeh interactive dashboard.
+    """
     # 1. Initialize DB
     db = DatabaseHandler()
     
